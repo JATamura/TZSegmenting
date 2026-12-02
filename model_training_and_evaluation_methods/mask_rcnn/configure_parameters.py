@@ -203,7 +203,7 @@ def build_config(img_path, model_name="", **kwargs):
     cfg.MODEL.RPN.POST_NMS_TOPK_TEST = 1500
     cfg.MODEL.RPN.NMS_THRESH = 0.5
 
-    # ratio of foreground images
+    # parameter is used to sample a subset of proposals coming out of RPN to calculate cls and reg loss during training
     cfg.MODEL.ROI_HEADS.BATCH_SIZE_PER_IMAGE = 512
     # number of foreground + background proposals
     cfg.MODEL.ROI_HEADS.POSITIVE_FRACTION = 0.8

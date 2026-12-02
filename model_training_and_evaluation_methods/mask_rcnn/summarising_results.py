@@ -19,7 +19,7 @@ _test_seed_stats_path = os.path.join(REPO_PATH, 'datasets/dataset1/seed_stats/po
 
 
 def make_graph_from_final_training():
-    raise NotImplementedError('Iteration data is not well formatted.')
+    raise NotImplementedError('Iteration data in metrics.json is not well formatted, probably due to use of multiple GPUs.')
     metrics = ['total_loss', 'segm_cls_agn_nms/AP']
 
     metric_iteration_dict = {}
@@ -171,6 +171,21 @@ def plot_AP_vs_seed_count():
     out_df = pd.DataFrame([small_number_of_seeds_ap, large_number_of_seeds_ap], index=['<200 seeds', '>200 seeds'], columns=['mAP'])
     out_df.to_csv(os.path.join(REPO_PATH, 'model_results_and_final_weights', 'final_tz_segmentor', 'mAP_vs_seed_count_summary.csv'))
 
+def plot_AP_vs_viability_ratio():
+    per_img_metrics = pd.read_csv(_individual_image_results_path, index_col=0, usecols=['image_name', 'AP'])
+    per_img_metrics = per_img_metrics.rename(columns={'AP': 'mAP'})
+
+    summary_df = pd.read_csv(_test_seed_stats_path, index_col=0, usecols=['file_names', 'total', 'viability_ratio'])
+    summary_df = summary_df.rename(columns={'viability_ratio': 'Ratio of Viable Seeds'})
+    analysis_df = pd.merge(per_img_metrics, summary_df, left_on='image_name', right_on='file_names', how='inner')
+    assert len(analysis_df) == len(per_img_metrics)
+    print(analysis_df)
+    sns.set_theme(style="whitegrid")
+    sns.regplot(data=analysis_df, x='Ratio of Viable Seeds', y='mAP', lowess=True, ci=95, scatter=True)
+    plt.savefig(os.path.join(REPO_PATH, 'model_results_and_final_weights', 'final_tz_segmentor', 'mAP_vs_viability_ratio.png'), dpi=300)
+    plt.close()
+
+
 
 def plot_over_under_counts():
     per_img_metrics = pd.read_csv(_individual_image_results_path, index_col=0,
@@ -200,8 +215,8 @@ def plot_over_under_counts():
 def main():
     # make_tables_from_results_json()
     # plot_AP_vs_seed_count()
-    plot_over_under_counts()
-
+    # plot_over_under_counts()
+    plot_AP_vs_viability_ratio()
 
 if __name__ == '__main__':
     main()

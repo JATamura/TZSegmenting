@@ -35,13 +35,14 @@ that we hope to provide a more detailed analysis of in a publication soon.
 #### Results
 
 A summary of model performance on the final test set can be found in this repository
-at [final_evaluation_metrics_readable_summary.csv](model_results_and_final_weights/final_tz_segmentor/final_evaluation_metrics_readable_summary.csv), 
+at [final_evaluation_metrics_readable_summary.csv](model_results_and_final_weights/final_tz_segmentor/final_evaluation_metrics_readable_summary.csv),
 with full metrics given in [final_evaluation_metrics.json](model_results_and_final_weights/final_tz_segmentor/final_evaluation_metrics.json).
 
 To briefly summarise these results, first we focus on the AP score. AP indicates model performance in both segmenting and classifying object
 instances. This is a difficult metric to interpret, but is the focus for improving and comparing models. Our model achieves an AP of 29.55 in the
 final evaluation. When evaluated on just the ability to count seeds (i.e. agnostic to classes in the evaluation), the model achieves AP=55.92.
-As a reference, on the COCO test-dev dataset, the winners of the COCO 2015 and 2016 segmentation challenges achieved AP=24.6 and 29.2, respectively;
+As a reference, on the COCO test-dev dataset, the winners of the COCO 2015 and 2016 segmentation challenges achieved AP=
+24.6 [(Dai et al.)](http://ieeexplore.ieee.org/document/7780712/) and 29.2 [(Li et al.)](http://ieeexplore.ieee.org/document/8099955/), respectively;
 while an early version of Mask R-CNN achieved 37.1 in
 2017 [(He et al.)](https://openaccess.thecvf.com/content_iccv_2017/html/He_Mask_R-CNN_ICCV_2017_paper.html).
 
@@ -50,15 +51,18 @@ number of over or undercounted seeds that one may expect from the model on each 
 116.9 seeds per image, and the model on average over or under counts
 seeds in total by 11.42 (this is class agnostic). We distinguish the over and undercounting associated with each class as well. As a proportion of the
 total number we see that
-viable seeds have the most error (MAE = 3.56 compared to 4.91 viable seeds per image), while non-viable seeds have a relatively small error (MAE = 11.53
+viable seeds have the most error (MAE = 3.56 compared to 4.91 viable seeds per image), while non-viable seeds have a relatively small error (MAE =
+11.53
 compared to 94.35 non-viable seeds per image).
 
 ### Acknowledgements
 
 The OrchAId TZ project was developed by the Royal Botanic Gardens, Kew, Atlanta Botanical Gardens and Badan Riset dan Inovasi Nasional (BRIN). We
-would like to thank Silo National des Graines Forestieres (SNGF) Madagascar; The Ministry of Agriculture, Lands, Housing & Environment Montserrat;
-Instituto de Investigação Agrária de Moçambique (IIAM) Mozambique; Departmento de Recursos Naturales y Ambientales, Puerto Rico; and the British
-Virgin Islands National Parks Trust for allowing us to use seeds they collected for this project. This project is supported by Bloomberg
+would like to thank Silo National des Graines Forestieres (SNGF) Madagascar, Ministry of Agriculture, Lands, Housing and Environment Montserrat,
+Instituto de Investigação Agrária de Moçambique (IIAM) Mozambique, Departmento de Recursos Naturales y Ambientales Puerto Rico and the National
+Parks Trust of the Virgin Islands for their permissions to use their seed collections within the project. We would like to thank Sarah Adams, David
+Hickmott, Sîan McCabe, Victoria Philpott, Frances Stanley and Lucy Taylor for their help with annotating the images. This project is supported by
+Bloomberg
 Philanthropies.
 
 The developers acknowledge Research Computing at the James Hutton Institute for providing computational resources and technical support for the 'UK’s

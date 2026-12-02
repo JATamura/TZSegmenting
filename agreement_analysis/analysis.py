@@ -1,7 +1,9 @@
+import ast
 import os
 import json
 import numpy as np
 import shapely
+from matplotlib.colors import LogNorm
 from shapely.geometry import Polygon
 import krippendorff
 import copy
@@ -9,6 +11,8 @@ import pandas as pd
 from statsmodels.stats import inter_rater as irr
 from utils import extract_annotations
 import itertools
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 
 def count_labels(dataset, search_cat=""):
@@ -464,7 +468,39 @@ def get_agreement_analysis_annotations(pre_or_post: str):
     return agreement_analysis_image_names, agreement_analysis_annotations, output_path
 
 
-def main(pre_or_post: str):
+def make_heatmap_and_matrix_from_agreements(df, outpath: str, prefix: str):
+    col = "Number of annotations"
+    labels = ["Viable", "Non-Viable", "Empty", "Undetected"]
+    matrix = pd.DataFrame(0, index=labels, columns=labels)
+
+    for key, count in df.drop("Total")[col].items():
+        pair = ast.literal_eval(key)
+        a, b = pair[0], pair[-1]  # a 1-tuple means both gave the same label
+        matrix.loc[a, b] = count
+        matrix.loc[b, a] = count
+
+    # each unordered pair counted once: upper triangle including diagonal
+    total = sum(matrix.iat[i, j] for i in range(4) for j in range(i, 4))
+    assert total == df.loc["Total", col], (total, df.loc["Total", col])
+
+    matrix.to_csv(f"{outpath}/{prefix}_matrix.csv")
+    print(matrix.to_markdown() if False else matrix.to_string())
+    print("total", total, "agree", matrix.values.diagonal().sum())
+
+    plt.figure(figsize=(7.5, 6))
+    # Generate a mask for the upper triangle
+    mask = np.tri(matrix.shape[0], k=-1)
+    ax = sns.heatmap(matrix, mask=mask, annot=True, fmt=",d", cmap="viridis", norm=LogNorm(),
+                     square=True, linewidths=2,
+                     cbar_kws={"label": "Pair count (log scale)"})
+    # ax.set_title("Annotation pair counts (0.3)", pad=12)
+    ax.tick_params(length=0)
+    plt.yticks(rotation=0)
+    plt.tight_layout()
+    plt.savefig(f"{outpath}/{prefix}_heatmap.png", dpi=300, bbox_inches="tight")
+
+
+def run_analysis(pre_or_post: str):
     agreement_analysis_image_names, agreement_analysis_annotations, output_path = get_agreement_analysis_annotations(pre_or_post)
     # ----------------------------------------------------------------------------
 
@@ -563,6 +599,8 @@ def main(pre_or_post: str):
         print(pair_agreement.sort_values("Number of annotations", ascending=False))
         pair_agreement.to_csv(os.path.join(output_path, "pair_agreement_" + str(iou_thresh) + ".csv"), index=True)
 
+        make_heatmap_and_matrix_from_agreements(pair_agreement, output_path, 'pair_agreement_' + str(iou_thresh))
+
         unique = {}
         for set_of_three in all_a_converted:
             unique[tuple(sorted(set_of_three))] = unique.get(tuple(sorted(set_of_three)), 0) + 1
@@ -571,7 +609,16 @@ def main(pre_or_post: str):
         print(unique.sort_values("Number of annotations", ascending=False))
         unique.to_csv(os.path.join(output_path, "triplet_agreement_" + str(iou_thresh) + ".csv"), index=True)
 
+def main():
+    # run_analysis('pre')
+    run_analysis('post')
+
+    output_path = "post_quality_check"
+    iou_thresh = 0.3
+    pair_agreement = pd.read_csv(os.path.join(output_path, "pair_agreement_" + str(iou_thresh) + ".csv"), index_col=0)
+    make_heatmap_and_matrix_from_agreements(pair_agreement, output_path, 'pair_agreement_' + str(iou_thresh))
+
+
 
 if __name__ == "__main__":
-    # main('pre')
-    main('post')
+    main()
